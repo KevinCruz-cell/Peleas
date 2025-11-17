@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kevin Golpe Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.js"></script>
+</head>
+<body>
+    <script>
+        let kevinPie, kevinGolpe;
+        let estadoPersonaje = "parado";
+        let tiempoGolpe = 0;
+        const duracionGolpe = 300;
+        let imagenesCargadas = false;
+
+        function preload() {
+            // INTENTA TODAS ESTAS RUTAS POSIBLES:
+            kevinPie = loadImage('kevin_2.png');
+            kevinGolpe = loadImage('kevin_1.png');
+            
+            // Si no funciona, la imagen mostrará error y usaremos figuras
+        }
+
+        function setup() {
+            createCanvas(800, 400);
+            imageMode(CENTER);
+            
+            // Verificar después de un tiempo si se cargaron las imágenes
+            setTimeout(() => {
+                if (kevinPie.width > 0 && kevinGolpe.width > 0) {
+                    imagenesCargadas = true;
+                    console.log("IMÁGENES CARGADAS");
+                }
+            }, 2000);
+        }
+
+        function draw() {
+            background(120);
+            
+            let x = width / 2;
+            let y = height / 2;
+            
+            // Verificar fin del golpe
+            if (estadoPersonaje === "golpeando" && millis() - tiempoGolpe > duracionGolpe) {
+                estadoPersonaje = "parado";
+            }
+            
+            // DIBUJAR PERSONAJE
+            if (imagenesCargadas) {
+                // CON IMÁGENES REALES
+                if (estadoPersonaje === "parado") {
+                    image(kevinPie, x, y);
+                } else {
+                    image(kevinGolpe, x, y);
+                }
+            } else {
+                // CON FIGURAS (backup)
+                if (estadoPersonaje === "parado") {
+                    // Kevin parado
+                    fill(0, 0, 255);
+                    rect(x, y, 100, 200); // cuerpo
+                    fill(255, 200, 150);
+                    ellipse(x, y - 80, 80, 80); // cabeza
+                } else {
+                    // Kevin golpeando
+                    fill(255, 0, 0);
+                    rect(x, y, 100, 200); // cuerpo
+                    fill(255, 200, 150);
+                    ellipse(x, y - 80, 80, 80); // cabeza
+                    // brazo golpeando
+                    fill(255, 200, 150);
+                    rect(x + 60, y - 50, 80, 30);
+                }
+            }
+            
+            // UI
+            fill(0);
+            textSize(24);
+            text("Presiona F para golpear", width/2, 30);
+            text("Estado: " + estadoPersonaje, width/2, 60);
+            text("Imágenes: " + (imagenesCargadas ? "CARGADAS" : "NO CARGADAS"), width/2, 90);
+        }
+
+        function keyPressed() {
+            if ((key === 'f' || key === 'F') && estadoPersonaje === "parado") {
+                estadoPersonaje = "golpeando";
+                tiempoGolpe = millis();
+                return false;
+            }
+        }
+    </script>
+</body>
+</html>

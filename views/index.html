@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Hola Mundo - Node.js + Bootstrap + p5</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-5 text-center">
+    <h1 class="display-4">¡Hola Kai!</h1>
+    <p class="lead">Proyecto con Node.js, Bootstrap y p5.js</p>
+    <div id="p5-container" class="border mt-4 p-3 bg-white"></div>
+</div>
+
+<script src="/js/jquery.min.js"></script>
+<script src="/js/bootstrap.bundle.min.js"></script>
+<script src="/js/p5.min.js"></script>
+<script src="/js/sketch.js"></script>
+<script>
+    function setup(){
+        const cnv = createCanvas(800, 800);
+        cnv.parent('p5-container');
+        background(0);
+    }
+
+    async function draw(){
+        noStroke();
+
+        
+        background(0);
+b
+        fill(255, 0, 0);   // rojo
+        circle(200, 200, 50);
+
+        fill(0, 255, 0);   // verde
+        circle(600, 200, 50);
+
+        fill(0, 0, 255);   // azul
+        circle(200, 600, 50);
+
+        fill(255, 255, 0); // amarillo
+        circle(600, 600, 50);
+
+        fill(255);         // blanco
+        circle(400, 400, 50);
+
+        await sleep(500); // medio segundo
+
+      
+        background(255);
+
+        fill(0);
+        circle(200, 200, 50);
+        circle(600, 200, 50);
+        circle(200, 600, 50);
+        circle(600, 600, 50);
+        circle(400, 400, 50);
+
+        await sleep(500); 
+    }
+
+    function sleep(time){
+        return new Promise(resolve => setTimeout(resolve, time));
+    }
+</script>
+
+</body>
+</html>

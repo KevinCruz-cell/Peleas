@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Pelea – Kevin vs Rubio</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/addons/p5.sound.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    background: #2c3e50;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+canvas { border: 2px solid #e74c3c; }
+</style>
+</head>
+<body>
+
+<script>
+
+/* ==========================================================
+   CONFIGURACIÓN GLOBAL
+========================================================== */
+
+let keys = {};
+const W = 240, H = 200;
+
+const SPD_FWD = 7;
+const SPD_BACK = 4;
+const JUMP = -17;
+const G = 1.25;
+const FRIC = 0.90;
+
+const HIT_TIME = 90;
+const DAMAGE = 10;
+const KNOCKBACK = 8;
+
+let musica;
+
+let plataformas = [
+    { x: 200, y: 260, w: 150, h: 20 },
+    { x: 520, y: 260, w: 150, h: 20 }
+];
+
+// Rondas
+let round = 1;
+const MAX_ROUNDS = 3;
+let winsKevin = 0;
+let winsRubio = 0;
+
+let gameState = "roundStart";
+let stateTimer = 0;
+let koWinner = null;
+
+/* ==========================================================
+   PERSONAJES
+========================================================== */
+
+function crearPersonaje(x, derInicial) {
+    return {
+        x: x, y: 260,
+        vx: 0, vy: 0,
+        suelo: true,
+        der: derInicial,
+        estado: "idle",
+        tGolpe: 0,
+        vida: 100,
+        rot: 0,
+        rotVel: 0
+    };
+}
+
+let Kevin = crearPersonaje(240, true);
+let Rubio = crearPersonaje(500, false);
+
+/* ==========================================================
+   IMÁGENES
+========================================================== */
+
+let k_idle, k_jump, k_hit, k_block;
+let r_idle, r_jump, r_hit, r_block;
+
+function preload() {
+    // Música
+    musica = loadSound("/kyo.mp3");
+
+    // Kevin
+    k_idle  = loadImage("kevin_2.png");
+    k_hit   = loadImage("kevin_1.png");
+    k_jump  = loadImage("kevin_salto.png");
+    k_block = loadImage("kevin_cubrirse.png");
+
+    // Rubio
+    r_idle  = loadImage("rubio_base.png");
+    r_jump  = loadImage("rubio_salto.png");
+    r_hit   = loadImage("rubio_golpe.png");
+    r_block = loadImage("rubio_escudo.png");
+}
+
+/* ==========================================================
+   SETUP
+========================================================== */
+
+function setup() {
+    createCanvas(720, 400);
+    imageMode(CENTER);
+    pixelDensity(1);
+    noSmooth();
+    frameRate(60);
+
+    iniciarRound();
+}
+
+/* ==========================================================
+   RONDAS
+========================================================== */
+
+function reiniciarPersonaje(P, x, derInicial) {
+    P.x = x;
+    P.y = 260;
+    P.vx = 0;
+    P.vy = 0;
+    P.suelo = true;
+    P.der = derInicial;
+    P.estado = "idle";
+    P.vida = 100;
+    P.rot = 0;
+    P.rotVel = 0;
+}
+
+function iniciarRound() {
+    reiniciarPersonaje(Kevin, 240, true);
+    reiniciarPersonaje(Rubio, 500, false);
+
+    gameState = "roundStart";
+    stateTimer = millis();
+    koWinner = null;
+
+    // 🎵 MÚSICA SOLO EN ROUND 1
+    if (round === 1) {
+        if (musica && !musica.isPlaying()) {
+            musica.setVolume(0.6);
+            musica.loop();
+        }
+    }
+}
+
+function finalizarRound(winner) {
+    if (winner === "Kevin") winsKevin++;
+    if (winner === "Rubio") winsRubio++;
+
+    if (winsKevin === 2 || winsRubio === 2 || round === MAX_ROUNDS) {
+        gameState = "gameOver";
+        stateTimer = millis();
+
+        // 🎵 DETENER MÚSICA
+        if (musica.isPlaying()) musica.stop();
+
+    } else {
+        round++;
+        iniciarRound();
+    }
+}
+
+/* ==========================================================
+   FÍSICA
+========================================================== */
+
+function mover(P) {
+
+    if (!P.suelo) P.vy += G;
+
+    P.x += P.vx;
+    P.y += P.vy;
+
+    const piso = height - H/2 - 20;
+
+    // Suelo
+    if (P.y > piso) {
+        P.y = piso;
+        P.vy = 0;
+        P.suelo = true;
+        if (P.estado === "jump") P.estado = "idle";
+    }
+
+    // Plataformas
+    for (let pl of plataformas) {
+        if (P.vy >= 0 &&
+            P.x > pl.x - pl.w/2 &&
+            P.x < pl.x + pl.w/2 &&
+            P.y + H/2 > pl.y - pl.h/2 &&
+            P.y + H/2 < pl.y + pl.h/2 + 10) {
+
+            P.y = pl.y - H/2;
+            P.vy = 0;
+            P.suelo = true;
+            if (P.estado === "jump") P.estado = "idle";
+        }
+    }
+
+    // Fricción
+    if (P.suelo && P.vx !== 0 && P.estado !== "ko") {
+        P.vx *= FRIC;
+        if (Math.abs(P.vx) < 0.3) P.vx = 0;
+    }
+
+    // Animación KO (rotación)
+    if (P.estado === "ko") {
+        P.rot += P.rotVel;
+        if (P.suelo) {
+            P.rotVel = 0;
+            P.vy = 0;
+        }
+    }
+
+    P.x = constrain(P.x, W/2, width - W/2);
+}
+
+/* ==========================================================
+   DIBUJAR PERSONAJE
+========================================================== */
+
+function drawCharacter(P, img) {
+    push();
+    translate(P.x, P.y);
+    scale(P.der ? 1 : -1, 1);
+    rotate(P.rot);
+    image(img, 0, 0, W, H);
+    pop();
+}
+
+/* ==========================================================
+   ATAQUES
+========================================================== */
+
+function estanCerca(P1, P2) {
+    return dist(P1.x, P1.y, P2.x, P2.y) < 110;
+}
+
+function aplicarKO(atacante, victima, nombreAtacante) {
+    victima.estado = "ko";
+    victima.rotVel = atacante.der ? 0.08 : -0.08;
+    victima.vy = -6;
+    victima.vx = atacante.der ? KNOCKBACK : -KNOCKBACK;
+
+    koWinner = nombreAtacante;
+    gameState = "ko";
+    stateTimer = millis();
+}
+
+function golpear(atacante, victima, nombreAtacante) {
+    if (!estanCerca(atacante, victima)) return;
+    if (victima.estado === "block" || victima.estado === "ko") return;
+
+    victima.vida -= DAMAGE;
+
+    victima.vx = atacante.der ? KNOCKBACK : -KNOCKBACK;
+
+    if (victima.vida <= 0) {
+        victima.vida = 0;
+        aplicarKO(atacante, victima, nombreAtacante);
+    }
+}
+
+/* ==========================================================
+   LOOP PRINCIPAL
+========================================================== */
+
+function draw() {
+    background(40, 57, 80);
+
+    /* ================== RONDAS & KO ================== */
+
+    if (gameState === "roundStart") {
+        let t = millis() - stateTimer;
+
+        if (t < 1500) mostrarTexto("ROUND " + round);
+        else if (t < 3000) mostrarTexto("FIGHT!");
+        else gameState = "fight";
+    }
+
+    if (gameState === "ko") {
+        mostrarTexto("KO");
+
+        if (koWinner) {
+            push();
+            fill(255);
+            textAlign(CENTER, CENTER);
+            textSize(24);
+            text(`WINNER: ${koWinner.toUpperCase()}`, width/2, height/2 + 50);
+            pop();
+        }
+
+        if (millis() - stateTimer > 2500) {
+            finalizarRound(koWinner);
+        }
+    }
+
+    if (gameState === "gameOver") {
+        let finalWinner =
+            winsKevin > winsRubio ? "KEVIN" :
+            winsRubio > winsKevin ? "RUBIO" :
+            "EMPATE";
+
+        mostrarTexto("GAME OVER");
+
+        push();
+        fill(255);
+        textAlign(CENTER, CENTER);
+        textSize(24);
+        text(`WINNER: ${finalWinner}`, width/2, height/2 + 50);
+        textSize(14);
+        text("Pulsa ENTER para reiniciar", width/2, height/2 + 80);
+        pop();
+    }
+
+    /* ================== PERSONAJES ================== */
+
+    actualizarControl(Kevin, "A", "D");
+    actualizarControl(Rubio, "left", "right");
+
+    mover(Kevin);
+    mover(Rubio);
+
+    let kImg =
+        Kevin.estado === "hit"   ? k_hit :
+        Kevin.estado === "jump"  ? k_jump :
+        Kevin.estado === "block" ? k_block :
+        Kevin.estado === "ko"    ? k_block :
+        k_idle;
+
+    let rImg =
+        Rubio.estado === "hit"   ? r_hit :
+        Rubio.estado === "jump"  ? r_jump :
+        Rubio.estado === "block" ? r_block :
+        Rubio.estado === "ko"    ? r_block :
+        r_idle;
+
+    drawCharacter(Kevin, kImg);
+    drawCharacter(Rubio, rImg);
+
+    /* ================== PLATAFORMAS ================== */
+
+    fill(120, 120, 150);
+    for (let p of plataformas) rect(p.x, p.y, p.w, p.h, 5);
+
+    /* ================== BARRAS DE VIDA ================== */
+
+    fill(0);
+    rect(20, 20, 300, 20);
+    fill(255, 0, 0);
+    rect(20, 20, Kevin.vida * 3, 20);
+
+    fill(0);
+    rect(width - 320, 20, 300, 20);
+    fill(255, 0, 0);
+    rect(width - 320, 20, Rubio.vida * 3, 20);
+}
+
+/* ==========================================================
+   CONTROL MOVIMIENTO
+========================================================== */
+
+function actualizarControl(P, leftKey, rightKey) {
+    if (gameState !== "fight") return;
+
+    let left = keyIsDown(keyCodeFrom(leftKey));
+    let right = keyIsDown(keyCodeFrom(rightKey));
+
+    if (left) {
+        if (P.der) P.vx = -SPD_BACK; else P.vx = -SPD_FWD;
+        P.der = P.vx > 0;
+    }
+    if (right) {
+        if (P.der) P.vx = SPD_FWD; else P.vx = SPD_BACK;
+        P.der = P.vx > 0;
+    }
+}
+
+/* Convertir texto a keyCode */
+function keyCodeFrom(k) {
+    const map = {
+        "A": 65,
+        "D": 68,
+        "left": 37,
+        "right": 39
+    };
+    return map[k];
+}
+
+/* ==========================================================
+   TEXTO EN PANTALLA
+========================================================== */
+
+function mostrarTexto(msg) {
+    push();
+    fill(255);
+    textAlign(CENTER, CENTER);
+    textSize(40);
+    text(msg, width/2, height/2);
+    pop();
+}
+
+/* ==========================================================
+   CONTROLES
+========================================================== */
+
+function keyPressed() {
+
+    if (gameState === "gameOver" && keyCode === 13) {
+        round = 1;
+        winsKevin = 0;
+        winsRubio = 0;
+        iniciarRound();
+        return;
+    }
+
+    if (gameState !== "fight") return;
+
+    // KEVIN salto
+    if ((key === "w" || key === "W") && Kevin.suelo && Kevin.estado !== "ko") {
+        Kevin.vy = JUMP;
+        Kevin.suelo = false;
+        Kevin.estado = "jump";
+    }
+
+    // KEVIN golpe
+    if (key === "f" || key === "F") {
+        Kevin.estado = "hit";
+        Kevin.tGolpe = millis();
+        Kevin.vx = Kevin.der ? 6 : -6;
+        golpear(Kevin, Rubio, "Kevin");
+    }
+
+    // RUBIO salto
+    if (keyCode === 38 && Rubio.suelo && Rubio.estado !== "ko") {
+        Rubio.vy = JUMP;
+        Rubio.suelo = false;
+        Rubio.estado = "jump";
+    }
+
+    // RUBIO golpe
+    if (key === "k" || key === "K") {
+        Rubio.estado = "hit";
+        Rubio.tGolpe = millis();
+        Rubio.vx = Rubio.der ? 6 : -6;
+        golpear(Rubio, Kevin, "Rubio");
+    }
+
+    // Bloqueos
+    if (key === "r" || key === "R") Kevin.estado = "block";
+    if (key === "l" || key === "L") Rubio.estado = "block";
+}
+
+function keyReleased() {
+    if (key === "r" || key === "R") Kevin.estado = "idle";
+    if (key === "l" || key === "L") Rubio.estado = "idle";
+}
+
+</script>
+
+</body>
+</html>

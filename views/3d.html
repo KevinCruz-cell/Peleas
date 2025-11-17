@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Escenario p5</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-5 text-center">
+    <h1 class="display-4">Cuadrado de Kai!</h1>
+    <p class="lead">Proyecto con p5.js</p>
+    <div id="p5-container" class="border mt-4 p-3 bg-white"></div>
+</div>
+
+<script src="/js/jquery.min.js"></script>
+<script src="/js/bootstrap.bundle.min.js"></script>
+<script src="/js/p5.min.js"></script>
+<script src="/js/sketch.js"></script>
+<script>
+
+  function setup() {
+  createCanvas(200, 200, WEBGL);
+}
+
+function draw() {
+  background(255);
+ 
+  // Slowly rotate over time
+  let angle = millis() * 0.001;
+ 
+  // The axis of rotation will be the line
+  // going through the center of the canvas
+  // and the mouse
+  let axis = createVector(
+    mouseX - width/2,
+    mouseY - height/2,
+    0
+  );
+ 
+  // Visualize the axis
+  strokeWeight(3);
+  stroke('red');
+  line(0, 0, 0, axis.x, axis.y, axis.z);
+  stroke('blue');
+  line(0, 0, 0, -axis.x, -axis.y, -axis.z);
+ 
+  // Rotate a box about that axis
+  lights();
+  noStroke();
+  rotate(angle, axis);
+  box();
+}
+
+</script>
+</body>
+</html>

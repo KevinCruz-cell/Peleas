@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pelea – Kevin vs Rubio (Optimizado)</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #2c3e50;
+            overflow: hidden;
+        }
+        canvas {
+            border: 2px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+<script>
+
+/* ==========================================================
+   CONFIGURACIÓN GLOBAL
+========================================================== */
+
+let keys = {};
+const W = 240, H = 200;
+const SPD = 7;
+const JUMP = -17;
+const G = 1.25;
+const FRIC = 0.90;
+const HIT_TIME = 90;
+
+/* ==========================================================
+   OBJETOS DE PERSONAJE
+========================================================== */
+
+let Kevin = {
+    x: 240, y: 260, vx: 0, vy: 0,
+    suelo: true,
+    der: true,
+    estado: "idle",
+    tGolpe: 0
+};
+
+let Rubio = {
+    x: 500, y: 260, vx: 0, vy: 0,
+    suelo: true,
+    der: false,
+    estado: "idle",
+    tGolpe: 0
+};
+
+/* ==========================================================
+   IMÁGENES
+========================================================== */
+
+let k_idle, k_jump, k_hit, k_block;
+let r_idle, r_jump, r_hit, r_block;
+
+/* ==========================================================
+   PRELOAD
+========================================================== */
+
+function preload() {
+    // KEVIN
+    k_idle  = loadImage("kevin_2.png");
+    k_hit   = loadImage("kevin_1.png");
+    k_jump  = loadImage("kevin_salto.png");
+    k_block = loadImage("kevin_cubrirse.png");
+
+    // RUBIO
+    r_idle  = loadImage("rubio_base.png");
+    r_jump  = loadImage("rubio_salto.png");
+    r_hit   = loadImage("rubio_golpe.png");
+    r_block = loadImage("rubio_escudo.png");
+}
+
+/* ==========================================================
+   SETUP
+========================================================== */
+
+function setup() {
+    createCanvas(720, 400);
+    imageMode(CENTER);
+
+    pixelDensity(1);  // elimina lag
+    noSmooth();       // mejor rendimiento
+    frameRate(60);    // fluido
+}
+
+/* ==========================================================
+   FÍSICA OPTIMIZADA
+========================================================== */
+
+function mover(P) {
+    
+    if (!P.suelo) P.vy += G;
+
+    P.x += P.vx;
+    P.y += P.vy;
+
+    const piso = height - H/2 - 20;
+
+    if (P.y > piso) {
+        P.y = piso;
+        P.vy = 0;
+        P.suelo = true;
+        if (P.estado === "jump") P.estado = "idle";
+    }
+
+    if (P.suelo && P.vx !== 0) {
+        P.vx *= FRIC;
+        if (P.vx > -0.3 && P.vx < 0.3) P.vx = 0;
+    }
+
+    P.x = constrain(P.x, W/2, width - W/2);
+}
+
+/* ==========================================================
+   DIBUJAR PERSONAJE
+========================================================== */
+
+function drawCharacter(P, img) {
+    push();
+    translate(P.x, P.y);
+    scale(P.der ? 1 : -1, 1);
+    image(img, 0, 0, W, H);
+    pop();
+}
+
+/* ==========================================================
+   LOOP PRINCIPAL
+========================================================== */
+
+function draw() {
+    background(40, 57, 80);
+
+    /* ----------------------------------
+       KEVIN
+    ---------------------------------- */
+    if (Kevin.estado === "hit" && millis() - Kevin.tGolpe > HIT_TIME)
+        Kevin.estado = "idle";
+
+    if (keys[65])  { Kevin.vx = -SPD; Kevin.der = false; }
+    if (keys[68])  { Kevin.vx =  SPD; Kevin.der = true; }
+
+    if (keys[82]) Kevin.estado = "block";
+    else if (!Kevin.suelo) Kevin.estado = "jump";
+
+    mover(Kevin);
+
+    let kImg =
+        Kevin.estado === "hit"   ? k_hit :
+        Kevin.estado === "jump"  ? k_jump :
+        Kevin.estado === "block" ? k_block :
+        k_idle;
+
+    drawCharacter(Kevin, kImg);
+
+    /* ----------------------------------
+       RUBIO
+    ---------------------------------- */
+    if (Rubio.estado === "hit" && millis() - Rubio.tGolpe > HIT_TIME)
+        Rubio.estado = "idle";
+
+    if (keys[37]) { Rubio.vx = -SPD; Rubio.der = false; }
+    if (keys[39]) { Rubio.vx =  SPD; Rubio.der = true; }
+
+    if (keys[76]) Rubio.estado = "block";
+    else if (!Rubio.suelo) Rubio.estado = "jump";
+
+    mover(Rubio);
+
+    let rImg =
+        Rubio.estado === "hit"   ? r_hit :
+        Rubio.estado === "jump"  ? r_jump :
+        Rubio.estado === "block" ? r_block :
+        r_idle;
+
+    drawCharacter(Rubio, rImg);
+
+    fill(52,73,94);
+    rect(width/2, height - 10, width, 20);
+}
+
+/* ==========================================================
+   CONTROLES
+========================================================== */
+
+function keyPressed() {
+    keys[keyCode] = true;
+
+    // KEVIN salto
+    if ((key === "w" || key === "W") && Kevin.suelo) {
+        Kevin.vy = JUMP;
+        Kevin.suelo = false;
+        Kevin.estado = "jump";
+    }
+
+    // KEVIN golpe
+    if (key === "f" || key === "F") {
+        Kevin.estado = "hit";
+        Kevin.tGolpe = millis();
+    }
+
+    // RUBIO salto (flecha ↑)
+    if (keyCode === 38 && Rubio.suelo) {
+        Rubio.vy = JUMP;
+        Rubio.suelo = false;
+        Rubio.estado = "jump";
+    }
+
+    // RUBIO golpe (K)
+    if (key === "k" || key === "K") {
+        Rubio.estado = "hit";
+        Rubio.tGolpe = millis();
+    }
+}
+
+function keyReleased() {
+    keys[keyCode] = false;
+
+    if (key === "r" || key === "R") Kevin.estado = "idle";
+    if (key === "l" || key === "L") Rubio.estado = "idle";
+}
+
+</script>
+</body>
+</html>

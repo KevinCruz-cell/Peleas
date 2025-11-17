@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Escenario p5</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-5 text-center">
+    <h1 class="display-4">Estrella de Kevin</h1>
+    <p class="lead"></p>
+    <div id="p5-container" class="border mt-4 p-3 bg-white"></div>
+</div>
+
+<script src="/js/jquery.min.js"></script>
+<script src="/js/bootstrap.bundle.min.js"></script>
+<script src="/js/p5.min.js"></script>
+<script src="/js/sketch.js"></script>
+<script>
+
+    let tamanio = 50;
+    let incremento = 1;
+
+    function setup() {
+        const cnv = createCanvas(800, 800);
+        cnv.parent('p5-container');
+        noStroke();
+
+        fill(255, 0, 255);
+        background(220);
+        stroke(6);
+    }
+
+    function draw() {
+        background(220); 
+
+        drawStar(mouseX, mouseY, tamanio, tamanio / 2, 5);
+
+        tamanio += incremento;
+
+        if (tamanio > 100 || tamanio < 20) {
+            incremento *= -1;
+        }
+    }
+
+    function drawStar(x, y, radioExterior, radioInterior, numPuntas) {
+        let angulo = TWO_PI / numPuntas;
+        let mitadAngulo = angulo / 2.0;
+
+        beginShape();
+        for (let a = -HALF_PI; a < TWO_PI - HALF_PI; a += angulo) {
+            let sx = x + cos(a) * radioExterior;
+            let sy = y + sin(a) * radioExterior;
+            vertex(sx, sy);
+
+            sx = x + cos(a + mitadAngulo) * radioInterior;
+            sy = y + sin(a + mitadAngulo) * radioInterior;
+            vertex(sx, sy);
+        }
+        endShape(CLOSE);
+    }
+
+    function mouseMoved() {
+        
+    }
+
+</script>
+</body>
+</html>

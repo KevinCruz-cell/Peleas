@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Granja con Montañas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.js"></script>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { overflow: hidden; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <script>
+        let clouds = [];
+        let mountains = [];
+        
+        function setup() {
+            createCanvas(windowWidth, windowHeight);
+            noStroke();
+            
+            // Crear nubes
+            for(let i = 0; i < 8; i++) {
+                clouds.push({
+                    x: random(width),
+                    y: random(100, 200),
+                    size: random(40, 80),
+                    speed: random(0.2, 0.8)
+                });
+            }
+            
+            // Crear montañas
+            for(let i = 0; i < 5; i++) {
+                mountains.push({
+                    x: i * (width / 4),
+                    height: random(150, 250),
+                    color: color(80 + random(-20, 20), 100 + random(-20, 20), 60 + random(-20, 20))
+                });
+            }
+        }
+
+        function draw() {
+            // Cielo
+            background(135, 206, 235);
+            
+            // Sol
+            drawSun();
+            
+            // Nubes
+            drawClouds();
+            
+            // Montañas
+            drawMountains();
+            
+            // Campos
+            drawFields();
+            
+            // Granja
+            drawFarm();
+            
+            // Árboles
+            drawTrees();
+        }
+
+        function drawSun() {
+            fill(255, 255, 0);
+            ellipse(width - 100, 80, 60, 60);
+            
+            // Rayos de sol
+            fill(255, 255, 0, 100);
+            for(let i = 0; i < 12; i++) {
+                let angle = (TWO_PI / 12) * i;
+                let x1 = width - 100 + cos(angle) * 40;
+                let y1 = 80 + sin(angle) * 40;
+                let x2 = width - 100 + cos(angle) * 70;
+                let y2 = 80 + sin(angle) * 70;
+                stroke(255, 255, 0, 150);
+                strokeWeight(3);
+                line(x1, y1, x2, y2);
+            }
+            noStroke();
+        }
+
+        function drawClouds() {
+            fill(255, 255, 255, 200);
+            for(let cloud of clouds) {
+                cloud.x += cloud.speed;
+                if(cloud.x > width + 100) {
+                    cloud.x = -100;
+                    cloud.y = random(100, 200);
+                }
+                
+                ellipse(cloud.x, cloud.y, cloud.size);
+                ellipse(cloud.x + 15, cloud.y - 10, cloud.size * 0.8);
+                ellipse(cloud.x - 15, cloud.y - 5, cloud.size * 0.7);
+                ellipse(cloud.x + 25, cloud.y + 5, cloud.size * 0.6);
+            }
+        }
+
+        function drawMountains() {
+            for(let mountain of mountains) {
+                fill(mountain.color);
+                beginShape();
+                vertex(mountain.x - 200, height * 0.4);
+                vertex(mountain.x, height * 0.4 - mountain.height);
+                vertex(mountain.x + 200, height * 0.4);
+                vertex(mountain.x + 200, height);
+                vertex(mountain.x - 200, height);
+                endShape(CLOSE);
+            }
+        }
+
+        function drawFields() {
+            // Campo verde (sin efecto de cultivos)
+            fill(76, 153, 0);
+            rect(0, height * 0.4, width, height * 0.3);
+            
+            // Tierra
+            fill(139, 69, 19);
+            rect(0, height * 0.7, width, height * 0.3);
+            
+            // Surcos en la tierra
+            fill(160, 82, 45);
+            for(let y = height * 0.72; y < height; y += 20) {
+                rect(0, y, width, 5);
+            }
+        }
+
+        function drawFarm() {
+            let farmX = width * 0.3;
+            let farmY = height * 0.5;
+            
+            // Casa principal
+            fill(210, 180, 140);
+            rect(farmX, farmY, 120, 80);
+            
+            // Techo
+            fill(165, 42, 42);
+            triangle(farmX - 10, farmY, farmX + 60, farmY - 40, farmX + 130, farmY);
+            
+            // Puerta
+            fill(101, 67, 33);
+            rect(farmX + 50, farmY + 40, 30, 40);
+            
+            // Ventanas
+            fill(200, 230, 255);
+            rect(farmX + 15, farmY + 20, 25, 25);
+            rect(farmX + 85, farmY + 20, 25, 25);
+            
+            // Granero
+            fill(200, 150, 100);
+            rect(farmX + 200, farmY + 20, 100, 60);
+            
+            // Techo del granero
+            fill(139, 0, 0);
+            triangle(farmX + 180, farmY + 20, farmX + 250, farmY - 30, farmX + 320, farmY + 20);
+            
+            // Puerta del granero
+            fill(120, 80, 50);
+            rect(farmX + 230, farmY + 30, 40, 30);
+        }
+
+        function drawTrees() {
+            // Árboles en el fondo
+            for(let i = 0; i < 6; i++) {
+                let treeX = 100 + i * 150;
+                let treeY = height * 0.35;
+                
+                // Tronco
+                fill(101, 67, 33);
+                rect(treeX, treeY, 15, 40);
+                
+                // Copa del árbol
+                fill(34, 139, 34);
+                ellipse(treeX + 7, treeY - 20, 60, 80);
+            }
+            
+            // Árboles frutales cerca de la casa
+            for(let i = 0; i < 3; i++) {
+                let treeX = width * 0.1 + i * 100;
+                let treeY = height * 0.55;
+                
+                // Tronco
+                fill(120, 80, 40);
+                rect(treeX, treeY, 12, 30);
+                
+                // Copa redondeada
+                fill(50, 205, 50);
+                ellipse(treeX + 6, treeY - 15, 50, 50);
+                
+                // Frutas
+                fill(255, 0, 0);
+                ellipse(treeX, treeY - 20, 8, 8);
+                ellipse(treeX + 15, treeY - 10, 8, 8);
+                ellipse(treeX + 5, treeY - 5, 8, 8);
+            }
+        }
+
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+        }
+    </script>
+</body>
+</html>

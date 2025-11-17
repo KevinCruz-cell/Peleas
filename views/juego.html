@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Juego de Fútbol Mejorado</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    h1 {
+      color: white;
+      text-shadow: 1px 1px 4px #000;
+      margin-bottom: 20px;
+    }
+
+    #p5-canvas {
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>⚽ Juego de Fútbol - Golpea y Marca</h1>
+  <div id="p5-canvas"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js"></script>
+
+  <script>
+    let playerX, playerY;
+    const playerSpeed = 5;
+    const playerRadius = 20;
+    let playerColor;
+    let lastColorChangeTime = 0;
+    const colorChangeInterval = 500;
+
+    let ballX, ballY;
+    const ballRadius = 15;
+    let ballSpeedX = 0;
+    let ballSpeedY = 0;
+
+    let showGoalMessage = false;
+    let goalTimer = 0;
+    const goalMessageDuration = 2000;
+
+    const goalZone = {
+      x: 150,
+      y: 0,
+      w: 100,
+      h: 20
+    };
+
+    function setup() {
+      let canvas = createCanvas(400, 400);
+      canvas.parent('p5-canvas');
+      resetPositions();
+      playerColor = getRandomColor();
+    }
+
+    function draw() {
+      drawField();
+
+      // Color aleatorio de jugador cada 0.5 seg
+      if (millis() - lastColorChangeTime > colorChangeInterval) {
+        playerColor = getRandomColor();
+        lastColorChangeTime = millis();
+      }
+
+      // Dibujar jugador
+      fill(playerColor);
+      noStroke();
+      ellipse(playerX, playerY, playerRadius * 2, playerRadius * 2);
+
+      // Dibujar balón de fútbol
+      fill(255);
+      stroke(0);
+      strokeWeight(2);
+      ellipse(ballX, ballY, ballRadius * 2, ballRadius * 2);
+
+      // Movimiento del jugador
+      if (!showGoalMessage) {
+        if (keyIsDown(87)) playerY -= playerSpeed; // W
+        if (keyIsDown(83)) playerY += playerSpeed; // S
+        if (keyIsDown(65)) playerX -= playerSpeed; // A
+        if (keyIsDown(68)) playerX += playerSpeed; // D
+
+        // Limitar al canvas
+        playerX = constrain(playerX, playerRadius, width - playerRadius);
+        playerY = constrain(playerY, playerRadius, height - playerRadius);
+
+        // Detectar colisión con balón
+        let d = dist(playerX, playerY, ballX, ballY);
+        if (d < playerRadius + ballRadius) {
+          // Golpe: mover balón en dirección aleatoria
+          ballSpeedX = random(-4, 4);
+          ballSpeedY = random(-4, -1);
+        }
+
+        // Mover balón
+        ballX += ballSpeedX;
+        ballY += ballSpeedY;
+
+        // Rebotar en bordes
+        if (ballX < ballRadius || ballX > width - ballRadius) ballSpeedX *= -1;
+        if (ballY < ballRadius || ballY > height - ballRadius) ballSpeedY *= -1;
+
+        checkGoal(); // Verificar si balón entra a portería
+      }
+
+      // Mensaje de gol
+      if (showGoalMessage) {
+        fill(255, 255, 0);
+        stroke(0);
+        strokeWeight(2);
+        textAlign(CENTER, CENTER);
+        textSize(36);
+        text("¡GOOOL!", width / 2, height / 2);
+
+        if (millis() - goalTimer > goalMessageDuration) {
+          showGoalMessage = false;
+          resetPositions();
+        }
+      }
+    }
+
+    function drawField() {
+      background(34, 139, 34); // Césped
+
+      // Líneas
+      stroke(255);
+      strokeWeight(2);
+      noFill();
+
+      // Centro
+      line(width / 2, 0, width / 2, height);
+      ellipse(width / 2, height / 2, 100, 100);
+
+      // Área de gol (superior)
+      rect(goalZone.x, goalZone.y, goalZone.w, goalZone.h);
+      rect(width / 2 - 60, 0, 120, 40); // portería
+
+      // Área de gol inferior (decorativo)
+      rect(width / 2 - 60, height - 40, 120, 40);
+
+      // Líneas laterales
+      line(0, 0, 0, height);
+      line(width, 0, width, height);
+      line(0, 0, width, 0);
+      line(0, height, width, height);
+    }
+
+    function checkGoal() {
+      if (
+        ballX > goalZone.x &&
+        ballX < goalZone.x + goalZone.w &&
+        ballY - ballRadius < goalZone.y + goalZone.h
+      ) {
+        showGoalMessage = true;
+        goalTimer = millis();
+      }
+    }
+
+    function resetPositions() {
+      // Posiciones aleatorias dentro de límites
+      playerX = random(50, width - 50);
+      playerY = random(height / 2, height - 60);
+
+      ballX = random(50, width - 50);
+      ballY = random(height / 2 - 100, height / 2 + 100);
+
+      ballSpeedX = 0;
+      ballSpeedY = 0;
+    }
+
+    function getRandomColor() {
+      return color(random(50, 255), random(50, 255), random(50, 255));
+    }
+  </script>
+</body>
+</html>

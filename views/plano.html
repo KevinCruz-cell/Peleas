@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Escenario p5</title>
+</head>
+<body class="bg-light">
+<div id="p5-background" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:-1;">
+    <img src="/fondo.jpg" style="width:100%; height:100%; object-fit:cover;">
+  </div>  
+<div class="container py-5 text-center">
+    <h1 class="display-4">Bob esponja de Kai</h1>
+    <p class="lead">Proyecto con p5.js</p>
+    <div id="p5-container" class="border mt-4 p-3 rounded" style="background: transparent;"></div>
+</div>
+
+<script src="/js/jquery.min.js"></script>
+<script src="/js/p5.min.js"></script>
+<script src="/js/sketch.js"></script>
+<script src="/js/p5.sound.min.js"></script>
+<script>
+
+let img;
+let angle = 0;
+let wigglyTexture;
+let showWiggly = false; // Control para mostrar/ocultar el efecto wiggly
+
+function preload()
+{
+    img = loadImage("fondo.jpg");
+    // Crear una textura simple para el efecto wiggly
+    wigglyTexture = createGraphics(200, 200);
+    wigglyTexture.background(255, 255, 0);
+    wigglyTexture.fill(255, 204, 0);
+    for(let i = 0; i < 50; i++) {
+    wigglyTexture.ellipse(random(200), random(200), random(10, 30), random(10, 30));
+    }
+}
+
+
+  function setup() 
+{
+  let canvas = createCanvas(1900, 1900, WEBGL);
+  canvas.parent("p5-container");
+  canvas.style('background-color', 'transparent');
+
+  orbitControl();
+}
+
+function mousePressed()
+{
+  
+} 
+
+function draw() 
+{
+  clear();
+
+  rotateY(frameCount * 0.01);
+
+  ambientLight(180);
+
+    pointLight(
+    400, 400, 50, // color
+    40, -0, 0 // position
+    );
+ 
+    directionalLight(
+    400, 400, 50,    // color
+    1, 100, 1  // direction
+    );
+  
+
+
+  angle += 0.05;
+
+  let bodyBounce = sin(angle) * 20;  
+  let armMove = sin(angle * 2) * 30;
+  let legMove = sin(angle * 1.5) * 20;
+  let body = sin(angle * .5) * 3;
+
+
+  translate(0, bodyBounce, 0);
+
+  
+
+
+      push();
+      stroke(255,0,0); 
+      strokeWeight(4);
+      line(-30, 0, 30, 0);  
+      pop();
+
+      push();
+      stroke(0,255,0); 
+      strokeWeight(4);   
+      line(0, -30, 0, 30);  
+      pop();
+
+      push();
+      stroke(0,0,255); 
+      strokeWeight(4);   
+      line(0, 0, -25, -50); 
+      pop();
+
+      push();
+      stroke(0,0,255); 
+      strokeWeight(4);   
+      line(0, 0, 30, 60); 
+      pop();
+
+      //Cuerpo de Bob Esponja
+      push();
+      stroke(0,0,0);
+      fill(255,255,0);
+      rotateZ(radians(0 + body));
+      box(200,250,90);
+      pop();
+
+      //machas
+      push();
+      fill(255,204,0);
+      noStroke();
+      translate(50,-30,46)
+      circle(30,30,30);
+      pop();
+
+      //macha 2
+      push();
+      fill(255,204,0);
+      noStroke();
+      translate(-115,-30,46)
+      circle(37,37,37);
+      pop();
+
+      //macha 3
+      push();
+      fill(255,204,0);
+      noStroke();
+      translate(-100,-120,46)
+      circle(18,18,18);
+      pop();
+
+      //macha 4
+      push();
+      fill(255,204,0);
+      noStroke();
+      translate(70,-120,46)
+      circle(14,14,14);
+      pop();
+
+      //macha de atras 5
+      push();
+      fill(255,204,0);
+      noStroke();
+      translate(25,-130,-46)
+      circle(45,45,45);
+      pop();
+
+      //macha de atras 6
+      push();
+      fill(255,204,0);
+      noStroke();
+      translate(-75,-110,-46)
+      circle(65,65,65);
+      pop();
+
+      //macha de atras 7
+      push();
+      fill(255,204,0);
+      noStroke();
+      translate(-95,-130,-46)
+      circle(25,25,25);
+      pop();
+
+       //macha de atras 8
+      push();
+      fill(255,204,0);
+      noStroke();
+      translate(-95,-20,-46)
+      circle(35,35,35);
+      pop();
+
+      //macha de atras 9
+      push();
+      fill(255,204,0);
+      noStroke();
+      translate(45,-10,-46)
+      circle(20,20,20);
+      pop();
+
+      //goro
+      push();
+      fill(255,255,255);
+      stroke(0,0,0);
+      translate(0, -160, -10);
+      box(45,70,45);
+      pop();
+
+      push();
+      fill(0,0,255);
+      stroke(0,0,0);
+      translate(0, -135, 25);
+      box(45,20,25);
+      pop();
+
+      push();
+      fill(0,0,0);
+      stroke(0,0,0);
+      translate(0, -200, -10);
+      box(25,10,25);
+      pop();
+
+
+      //nariz
+      push();
+      fill(255,255,0);
+      translate(0,-30,45); 
+      box(15,20,90);
+      pop();
+
+      //boca
+      push();
+      stroke(0,0,0);
+      strokeWeight(4); 
+      fill(255,0,0);
+      translate(0,10,3); 
+      box(100,50,90);
+      pop();
+
+      //dientes
+      push();
+      noStroke(0);
+      fill(255,255,255);
+      translate(15,-5,3); 
+      box(15,20,95);
+      pop();
+
+      //lengua
+      push();
+      noStroke(0);
+      fill(255,0,255);
+      translate(0,25,3); 
+      box(40,15,95);
+      pop();
+
+      push();
+      noStroke(0);
+      fill(255,255,255);
+      translate(-15,-5,3); 
+      box(15,20,95);
+      pop();
+
+
+      //ojos
+      push();
+      fill(255, 255, 255); 
+      noStroke();  
+      translate(45,-65,10); 
+      sphere(50);      
+      pop();
+
+      //ceja
+      push();
+      fill(0,0,0);
+      translate(-45,-110,45); 
+      box(45,5,10);
+      pop();
+
+      push();
+      fill(0,0,0);
+      translate(45,-110,45); 
+      box(45,5,10);
+      pop();
+
+
+      //pupila 
+      push();
+      fill(0, 100, 255); 
+      noStroke();  
+      translate(45,-65,40); 
+      sphere(25);      
+      pop();
+
+      //mini pupila
+      push();
+      fill(0, 0, 0); 
+      noStroke();  
+      translate(45,-65,55); 
+      sphere(15);      
+      pop();
+
+      //brillo ojo izquerid
+       //brillo ojos
+      push();
+      fill(255, 255, 255); 
+      noStroke();  
+      translate(35,-70,65); 
+      sphere(5);      
+      pop();
+
+
+      //ojo izquiersdo
+      push();
+      fill(255, 255, 255); 
+      noStroke();  
+      translate(-45,-65,10); 
+      sphere(50);      
+      pop();
+
+      //puliala
+      push();
+      fill(0, 100, 255); 
+      noStroke();  
+      translate(-45,-65,40); 
+      sphere(25);      
+      pop();
+
+      //mini pupila
+      push();
+      fill(0, 0, 0); 
+      noStroke();  
+      translate(-45,-65,55); 
+      sphere(15);      
+      pop();
+
+      //brillo ojos
+      push();
+      fill(255, 255, 255); 
+      noStroke();  
+      translate(-50,-70,65); 
+      sphere(5);      
+      pop();
+
+
+      //brazo derecho 
+      push();
+      fill(255,255,255);
+      noStroke();  
+      translate(100,0,-5);
+      rotateZ(radians(-50 + armMove));    
+      cylinder(25, 70);
+      pop();
+
+      push();
+      fill(255,255,0);
+      noStroke();  
+      translate(100,0,-5);
+      rotateZ(radians(-50 + armMove));    
+      cylinder(23, 190);
+      pop();
+
+    
+      //brazo izquierdo
+      push();
+      fill(255,255,255);
+      noStroke();  
+      translate(-100,0,-5);
+      rotateZ(radians(-50 - armMove));    
+      cylinder(25, 70);
+      pop();
+
+      push();
+      fill(255,255,0);
+      noStroke();  
+      translate(-100,0,-5);
+      rotateZ(radians(-50 - armMove));    
+      cylinder(23, 190);
+      pop();
+
+      //espatula
+      push();
+      fill(192);
+      stroke(0,0,0);
+      translate(-170, -90, -10);
+      box(10,90,10);
+      pop();
+
+      push();
+      fill(192);
+      stroke(0,0,0);
+      translate(-170, -160, -10);
+      box(55,55,10);
+      pop();
+
+
+
+      //pantalones
+      stroke(0,0,0);
+      fill(139,69,19);
+      translate(0, 100, 0);
+      rotateZ(radians(0 + body));
+      box(210,52,105);
+
+      //detalles pantalon 
+      push();
+      noStroke(0);
+      fill(0,0,0);
+      translate(65,0,45); 
+      box(45,15,20);
+      pop();
+
+      push();
+      noStroke(0);
+      fill(0,0,0);
+      translate(10,0,45); 
+      box(45,15,20);
+      pop();
+
+      push();
+      noStroke(0);
+      fill(0,0,0);
+      translate(-45,0,45); 
+      box(45,15,20);
+      pop();
+
+
+      //camisa
+      stroke(0,0,0);
+      fill(255,255,255);
+      translate(0, -15, 0);
+
+      box(205,85,100);
+
+
+      //corbata
+      push();
+      stroke(0,0,0);
+      strokeWeight(1); 
+      fill(255,0,0);
+      translate(0,-30,3); 
+      box(20,25,100);
+      pop();
+
+      //Piernas derecha bob 
+      push();
+      fill(139, 69,19);  
+      translate(50,10,-5);
+      noStroke();        
+      cylinder(23, 150);
+      pop(0);
+
+      //calcetines
+      push();
+      fill(255, 255,255);  
+      translate(50,120,-5);
+      noStroke();     
+      rotateX(radians(-legMove)); 
+      cylinder(24, 10);
+      pop(0);
+
+
+      push();
+      fill(255, 255,0);  
+      translate(50,70,-5);
+      noStroke();          
+      cylinder(20, 150);
+      pop();
+
+      //pierna izquierda
+      push();
+      fill(139, 69,19);  
+      translate(-50,10,-5);
+      noStroke();         
+      cylinder(23, 150);
+      pop(0);
+
+      //calcetines
+      push();
+      fill(255, 255,255);  
+      translate(-50,120,-5);
+      noStroke();   
+      rotateX(radians(-legMove));      
+      cylinder(24, 10);
+      pop(0);
+
+      push();
+      fill(255, 255,0);  
+      translate(-50,70,-5);
+      noStroke();   
+      cylinder(20, 150);
+      pop(); 
+
+
+      //patricio cuerpo
+      push();
+      fill(255, 160, 175); 
+      noStroke();  
+      translate(360,-50,75); 
+      sphere(125);      
+      pop();
+
+      push();
+      fill(255, 160, 175); 
+      noStroke();
+      translate(360, -140, 75);
+      ellipsoid(85, 140, 110);
+      pop();
+
+      //pierna izquierda
+      push();
+      fill(255, 160, 175); 
+      noStroke();
+      translate(315, 5, 75);
+      rotateZ(radians(20));
+      ellipsoid(70, 125, 75);
+      pop();
+
+      
+      push();
+      fill(255, 160, 175); 
+      noStroke();
+      translate(400, 5, 75);
+      rotateZ(radians(-20));
+      ellipsoid(70, 125, 75);
+      pop();
+
+
+      //ojos izquierdo 
+      push();
+      fill(255, 255, 255); 
+      noStroke();  
+      translate(350,-180,165); 
+      sphere(30);      
+      pop();
+
+      //pupila 
+      push();
+      fill(0, 0, 0); 
+      noStroke();  
+      translate(335,-180,190); 
+      sphere(10);      
+      pop();
+
+
+      //ojo derecho
+      push();
+      fill(255, 255, 255); 
+      noStroke();  
+      translate(305,-180,145); 
+      sphere(30);      
+      pop();
+
+      //pupila izquierxa
+      push();
+      fill(0, 0, 0); 
+      noStroke();  
+      translate(295,-180,170); 
+      sphere(10);      
+      pop();
+
+      //pantalones
+      push();
+      fill(124, 252, 0);
+      noStroke();
+      translate(360, -35, 75);
+      sphere(127, 24, 5); // Radio, segmentos horizontales, segmentos verticales (mitad)
+      pop();
+
+      //brazo izquierdo
+      push();
+      fill(255, 160, 175); 
+      noStroke();
+      translate(470, -105, 110);
+      rotateZ(radians(20));
+      ellipsoid(35, 95, 55);
+      pop();
+
+      //brazo 
+      push();
+      fill(255, 160, 175); 
+      noStroke();
+      translate(240, -125, 45);
+      rotateZ(radians(-20));
+      ellipsoid(45, 95, 55);
+      pop();
+
+      //cejas
+      push();
+      fill(0,0,0);
+      translate(350,-220,170); 
+      box(45,5,10);
+      pop();
+
+      push();
+      fill(0,0,0);
+      translate(300,-220,130); 
+      rotateY(radians(-40));
+      box(45,5,10);
+      pop();
+
+      //boca
+      push();
+      fill(0,0,0);
+      noStroke();
+      translate(315, -120, 170);
+      rotateY(radians(-40));
+      rotateX(radians(-140)); // Acostado
+      torus(20, 3); // Radio grande, tubo delgado
+      pop();
+          
+
+
+
+
+      //zapato izquierda
+      stroke(0,0,0);
+      fill(0,0,0);
+      translate(-50,150,10);
+      rotateX(radians(-legMove)); 
+      box(50,50,80);
+
+      stroke(0,0,0);
+      fill(0,0,0);
+      translate(100,0,-5);
+      rotateX(radians(-legMove)); 
+      box(50,50,80);
+
+   
+}
+
+function mousePressed() 
+{
+    angle += 1; // Cambio brusco para efecto
+}
+
+
+</script>
+</body>
+</html>
